@@ -1,7 +1,7 @@
--- koffee v2.5.0
+-- koffee v2.5.1
 
 local Koffee = {}
-Koffee.Version = "2.5.0"
+Koffee.Version = "2.5.1"
 
 -- v0.93.15: CFrame.new(p, p), a zero .Unit or an inf input all give a NaN CFrame and
 -- nothing throws. Written to the camera that dropped the client, so camera and own
@@ -7301,9 +7301,13 @@ registerConfig("esp_colors",     ESP.Colors)
 -- setting covers player rigs, NPC rigs, chams and the off-screen arrows.
 ESP.Fade = { Enabled = false, Distance = 600, Start = 0.5, Min = 0 }
 ESP.Glow = { Enabled = false, Color = Color3.fromRGB(255, 255, 255), MatchColor = true, Style = "Soft",
-    Size = 14, Transparency = 0.35, Box = true, HealthBar = true, HeadDot = true, Tracer = false }
+    Size = 20, Transparency = 0.8, Box = true, HealthBar = true, HeadDot = true, Tracer = false }
 registerConfig("esp_fade", ESP.Fade)
-registerConfig("esp_glow", ESP.Glow)
+registerConfig("esp_glow2", ESP.Glow)
+ESP.BoxGradient = { Enabled = false, Start = Color3.fromRGB(0, 255, 255), Mid = Color3.fromRGB(0, 255, 255),
+    End = Color3.fromRGB(0, 255, 255), UseMid = false, StartTransparency = 1, EndTransparency = 0.75,
+    Rotation = 90, Animated = false, Speed = 64, Direction = "Right" }
+registerConfig("esp_boxgrad", ESP.BoxGradient)
 
 -- v0.53.0: NPC ESP is a full mirror of the player ESP config, registered separately so players and NPCs keep independent looks. The shared renderer swaps ESP.* to this bundle per NPC rig (synchronous, restored same frame). IIFE so the helper locals cost no main-chunk register (file rides the 200 cap).
 ;(function()
@@ -8072,6 +8076,7 @@ local function cleanRig(rig)
     pcall(function() rig.nameLbl:Destroy() end)
     pcall(function() rig.distLbl:Destroy() end)
     if rig.flagLbl then pcall(function() rig.flagLbl:Destroy() end) end
+    if rig.glowBox then pcall(function() rig.glowBox:Destroy() end) end
 end
 
 -- v0.59.0: OVER-SCAN. Some games (Phantom Forces, etc.) do not expose the visible rig as player.Character: the real, hittable model sits in the workspace named after the username. When Over-scan is on, ESP resolves each player's character by finding a workspace rig whose name matches their username, preferring that over player.Character. The candidate list (rig-like Models with a Humanoid/HRP) is built once per short window and shared, so a burst of resolves costs one GetDescendants, never one per player, and nothing runs per frame. lives on ESP (not chunk locals) to keep main-chunk registers free -- the main function is at the 200 ceiling and the executor compiles unoptimized (O0).
@@ -8572,6 +8577,7 @@ function ESP._hide2D(rig)
     ESP._set(rig.headDot, "Visible", false)
     ESP._set(rig.tracer, "Visible", false)
     ESP._set(rig.healthBg, "Visible", false)
+    if rig.glowBox then ESP._set(rig.glowBox, "Visible", false) end
 end
 local function hideRigVisuals(rig)
     -- v0.93.15: a rig that stays hidden (culled, dead, filtered) costs one check a frame
@@ -8593,6 +8599,7 @@ local function hideRigVisuals(rig)
     if rig.pfp then ESP._set(rig.pfp, "Visible", false) end
     if rig.distLbl then ESP._set(rig.distLbl, "Visible", false) end
     if rig.flagLbl then rig.flagLbl.Visible = false end
+    if rig.glowBox then ESP._set(rig.glowBox, "Visible", false) end
     rig._hpShown = nil
     -- reset smoothing state so re-enable snaps rather than lerping from stale
     rig.lastBoxPos = nil
@@ -8757,8 +8764,8 @@ function ESP._fadeStatics(rig, a)
     end
 end
 
--- v2.5.0 GLOW. A soft 9-slice ring parented to the element, so position, size,
--- rotation and visibility come free. Shared.glow is the reusable piece.
+-- v2.5.1 GLOW, GLOW.txt's glow.create: a 9-slice ring 20 px outside its host, one
+-- ZIndex under it, at 0.8. Size scales the margin and the slices together.
 ESP._glows = setmetatable({}, { __mode = "k" })
 ESP._GLOWTEX = { Soft = "rbxassetid://18245826428", Pixel = "rbxassetid://110204605000367" }
 function Shared.glow(host, on, color, alpha, size, style)
@@ -8769,15 +8776,16 @@ function Shared.glow(host, on, color, alpha, size, style)
     end
     if not (g and g.Parent == host) then
         g = Instance.new("ImageLabel")
-        g.Name = "KGlow"
+        g.Name = "glowlayer"
         g.BackgroundTransparency = 1
         g.BorderSizePixel = 0
         g.ScaleType = Enum.ScaleType.Slice
-        g.SliceCenter = Rect.new(21, 21, 79, 79)
+        g.SliceCenter = Rect.new(Vector2.new(21, 21), Vector2.new(79, 79))
+        g.ZIndex = host.ZIndex - 1
         g.Parent = host
         ESP._glows[host] = g
     end
-    local s = math.max(size or 14, 2)
+    local s = math.max(size or 20, 2)
     local c = ESP._wc[g]
     if not (c and c.gs == s) then
         g.Size = UDim2.new(1, s * 2, 1, s * 2)
@@ -8793,26 +8801,106 @@ function Shared.glow(host, on, color, alpha, size, style)
     ESP._set(g, "Visible", true)
     return g
 end
+-- One glow per shape. The box glows as one rectangle on its screen extent (Full,
+-- Corners and Cube alike) from a host behind the box lines, never per line piece.
 function ESP._glowRig(rig)
     local G = ESP.Glow
     local on = G.Enabled == true
     rig._glowOn = on
-    local a, s, st = G.Transparency or 0.35, G.Size or 14, G.Style
+    local a, s, st = G.Transparency or 0.8, G.Size or 20, G.Style
     local fixed = (not G.MatchColor) and G.Color or nil
-    local cube = ESP.Boxes.BoxType == "Cube"
-    local corners = ESP.Boxes.Corners and not cube
-    local box = on and G.Box
-    Shared.glow(rig.boxRoot, box and not cube and not corners,
-        fixed or (rig.boxOutline and rig.boxOutline.Color) or G.Color, a, s, st)
-    for _, f in ipairs(rig.boxCorners or {}) do
-        Shared.glow(f, box and corners, fixed or f.BackgroundColor3, a, s, st)
+    local bw = ESP._wc[rig.boxRoot]
+    local boxOn = on and G.Box and bw ~= nil and bw.px ~= nil and bw.sw ~= nil
+        and (bw.Visible == true or rig._cubeHid == false)
+    local gb = rig.glowBox
+    if boxOn and not (gb and gb.Parent) then
+        gb = Instance.new("Frame")
+        gb.Name = "KGlowBox"
+        gb.BackgroundTransparency = 1
+        gb.BorderSizePixel = 0
+        gb.ZIndex = 11
+        gb.Parent = rig.boxRoot.Parent
+        rig.glowBox = gb
     end
-    for _, e in ipairs(rig.cubeEdges or {}) do
-        Shared.glow(e, box and cube, fixed or e.BackgroundColor3, a, s, st)
+    if gb then
+        if boxOn then ESP._place(gb, bw.px, bw.py, bw.sw, bw.sh) end
+        ESP._set(gb, "Visible", boxOn)
+        Shared.glow(gb, boxOn, fixed or rig._boxCol or G.Color, a, s, st)
     end
     Shared.glow(rig.healthBg, on and G.HealthBar, fixed or rig.healthFill.BackgroundColor3, a, s, st)
     Shared.glow(rig.headDot, on and G.HeadDot, fixed or rig.headDot.BackgroundColor3, a, s, st)
     Shared.glow(rig.tracer, on and G.Tracer, fixed or rig.tracer.BackgroundColor3, a, s, st)
+end
+
+-- v2.5.1 CUSTOM GRADIENT: the box fill of EspLibrary5 (colour and transparency keys,
+-- Rotation 90 = top to bottom) with sensory esp's middle key and spin. It replaces Fill
+-- Box and any other fill gradient while on. UIGradient.Transparency skips ESP._set (fade).
+ESP._cgK = {}
+ESP._NS0 = NumberSequence.new(0)
+function ESP._cgApply(g)
+    local C, k = ESP.BoxGradient, ESP._cgK
+    if k.s ~= C.Start or k.m ~= C.Mid or k.e ~= C.End or k.u ~= C.UseMid then
+        k.s, k.m, k.e, k.u = C.Start, C.Mid, C.End, C.UseMid
+        k.cs = C.UseMid and ColorSequence.new({ ColorSequenceKeypoint.new(0, C.Start),
+            ColorSequenceKeypoint.new(0.5, C.Mid), ColorSequenceKeypoint.new(1, C.End) })
+            or ColorSequence.new(C.Start, C.End)
+    end
+    if k.t1 ~= C.StartTransparency or k.t2 ~= C.EndTransparency then
+        k.t1, k.t2 = C.StartTransparency, C.EndTransparency
+        k.ts = NumberSequence.new({ NumberSequenceKeypoint.new(0, k.t1), NumberSequenceKeypoint.new(1, k.t2) })
+    end
+    local rot = C.Rotation or 90
+    if C.Animated then
+        rot = (rot + os.clock() * (C.Speed or 64) * (C.Direction == "Left" and -1 or 1)) % 360
+    end
+    ESP._set(g, "Enabled", true)
+    ESP._set(g, "Color", k.cs)
+    ESP._set(g, "Offset", Vector2.zero)
+    ESP._set(g, "Rotation", rot)
+    local w = ESP._wc[g]
+    if w.Transparency ~= k.ts then g.Transparency = k.ts; w.Transparency = k.ts end
+end
+-- 2D: its own frame inside boxRoot, so boxRoot's KGrad never fades the box line
+function ESP._cgBox(rig)
+    local f = rig.cgFill
+    if not rig._cg then
+        if f then ESP._set(f, "Visible", false) end
+        return
+    end
+    if not (f and f.Parent) then
+        f = Instance.new("Frame")
+        f.Name = "KCustomGrad"
+        f.BackgroundColor3 = Color3.new(1, 1, 1)
+        f.BackgroundTransparency = 0
+        f.BorderSizePixel = 0
+        f.Size = UDim2.fromScale(1, 1)
+        f.ZIndex = 13
+        rig.cgGrad = Instance.new("UIGradient")
+        rig.cgGrad.Parent = f
+        f.Parent = rig.boxRoot
+        rig.cgFill = f
+    end
+    ESP._cgApply(rig.cgGrad)
+    ESP._set(f, "Visible", true)
+end
+-- Cube: borrows the hull fill's KGrad; true means it owns it this frame
+function ESP._cgGroup(rig)
+    local g = ESP._getChild(rig.fillGroup, "KGrad")
+    if not g then return false end
+    if rig._cg then
+        ESP._cgApply(g)
+        ESP._gradOff[rig.fillGroup] = nil
+        rig._cgCube = true
+        return true
+    end
+    if rig._cgCube then
+        rig._cgCube = nil
+        g.Transparency = ESP._NS0
+        local w = ESP._wc[g]
+        if w then w.Transparency = ESP._NS0 end
+        ESP._set(g, "Enabled", false)
+    end
+    return false
 end
 
 -- v2.5.0 HEALTH NUMBER: the hp at the top of the fill, only while hurt. A child of
@@ -9780,6 +9868,8 @@ function Shared._espDrawCore(plr, entry, cam, camPos, isNPC)
         -- v0.0.24: box MAIN line colour (separate from Outline now). Team/visible
         -- override still wins.
         local boxColor     = overrideColor or ESP.Boxes.Color
+        rig._boxCol = boxColor
+        rig._cg = ESP.BoxGradient.Enabled == true
         local fillColor    = ESP.Boxes.FillColor
         local fillOn       = ESP.Boxes.FillBox
         local cornersMode  = ESP.Boxes.Corners and not isCube   -- v0.0.26: corners are 2D-only
@@ -9839,7 +9929,7 @@ function Shared._espDrawCore(plr, entry, cam, camPos, isNPC)
             if rig.boxOutline then ESP._set(rig.boxOutline, "Enabled", false) end
             ESP._hideCorners(rig)
 
-            if fillOn and ESP.Boxes.Fill3D and worldCF and rig.fill3D and rig.torso and rig.torso.Parent then
+            if fillOn and not rig._cg and ESP.Boxes.Fill3D and worldCF and rig.fill3D and rig.torso and rig.torso.Parent then
                 -- v0.30.0: real 3D box fill: adornment sits on the exact world box
                 -- the wireframe was built from. Screen-strip fill stays off here.
                 ESP._set(rig.fillGroup, "Visible", false)
@@ -9851,7 +9941,7 @@ function Shared._espDrawCore(plr, entry, cam, camPos, isNPC)
                 ESP._set(a, "Transparency", ESP.Boxes.FillTransparency)
                 ESP._set(a, "AlwaysOnTop", ESP.Boxes.ThroughWalls)
                 ESP._set(a, "Visible", true)
-            elseif fillOn then
+            elseif fillOn or rig._cg then
                 if rig.fill3D then ESP._set(rig.fill3D, "Visible", false) end
                 local hull = convexHull(corners)
                 local hx0, hx1 = math.huge, -math.huge
@@ -9871,11 +9961,11 @@ function Shared._espDrawCore(plr, entry, cam, camPos, isNPC)
                 -- screen-wide slice. Strips are positioned RELATIVE to the group.
                 ESP._place(rig.fillGroup, hx0, hy0, spanX, totalH)
                 ESP._set(rig.fillGroup, "Visible", true)
-                ESP._set(rig.fillGroup, "GroupTransparency", ESP.Boxes.FillTransparency)
+                ESP._set(rig.fillGroup, "GroupTransparency", rig._cg and 0 or ESP.Boxes.FillTransparency)
                 -- v0.0.29: fill obeys the Gradient toggle. White strips + group
-                -- gradient when on; flat fillColor when off.
-                applyLineGradient(rig.fillGroup, lineGradOn)
-                local stripCol = lineGradOn and Color3.new(1, 1, 1) or fillColor
+                -- gradient when on; flat fillColor when off. Custom Gradient wins.
+                if not ESP._cgGroup(rig) then applyLineGradient(rig.fillGroup, lineGradOn) end
+                local stripCol = (lineGradOn or rig._cg) and Color3.new(1, 1, 1) or fillColor
                 for i = 1, FILL.max do
                     local f = rig.fillRows[i]
                     if i <= rowCount then
@@ -9973,7 +10063,8 @@ function Shared._espDrawCore(plr, entry, cam, camPos, isNPC)
             ESP._set(rig.fillGroup, "Visible", false)
             if rig.fill3D then ESP._set(rig.fill3D, "Visible", false) end   -- v0.30.0 3D fill is Cube-only
             ESP._set(rig.boxRoot, "Visible", true)
-            ESP._set(rig.boxRoot, "BackgroundTransparency", fillOn and ESP.Boxes.FillTransparency or 1)
+            ESP._set(rig.boxRoot, "BackgroundTransparency", (fillOn and not rig._cg) and ESP.Boxes.FillTransparency or 1)
+            ESP._cgBox(rig)
             -- v0.93.15: a gradient fill writes the colour white itself, so the cache stands aside
             if lineGradOn and fillOn then
                 local bw = ESP._wc[rig.boxRoot]
@@ -9983,7 +10074,7 @@ function Shared._espDrawCore(plr, entry, cam, camPos, isNPC)
                 ESP._set(rig.boxRoot, "BackgroundColor3", fillColor)
             end
             -- v0.0.29: 2D fill obeys the Gradient toggle. boxRoot's own KGrad tints its background (the fill); off -> falls back to fillColor. The KGrad bleeds onto the KMain stroke, but that stroke carries its own inner gradient (applyStrokeGradient below) which overrides it.
-            applyLineGradient(rig.boxRoot, lineGradOn and fillOn)
+            applyLineGradient(rig.boxRoot, lineGradOn and fillOn and not rig._cg)
 
             -- v0.0.17: primary stroke ALWAYS enabled (suppressed only by corners mode which replaces it with brackets). v0.0.28: the box line is a UIStroke; colour it directly and drive the Gradient from INSIDE the stroke (a parent-frame gradient didn't tint it -> "stuck white").
             if rig.boxOutline then
@@ -25565,6 +25656,24 @@ addTab("Visuals", function(root)
         -- v0.30.0: Cube only: a real 3D box in the world instead of screen strips.
         popup:toggle("3D (real box)", ESP.Boxes.Fill3D, function(v) ESP.Boxes.Fill3D = v end)
     end)
+    -- v2.5.1 CUSTOM GRADIENT: the box interior, in place of Fill Box and over any other
+    -- fill gradient. Every setting is on the right-click.
+    do
+        local C = ESP.BoxGradient
+        local cgRow = configCheckbox(boxesPanel, "Custom Gradient", C.Enabled, function(v) C.Enabled = v end)
+        rightClickSettings(cgRow.row, "Custom Gradient", function(popup)
+            popup:swatch("Start Colour", C.Start, function(c) C.Start = c end)
+            popup:toggle("Middle Colour", C.UseMid, function(v) C.UseMid = v end)
+            popup:swatch("Middle", C.Mid, function(c) C.Mid = c end)
+            popup:swatch("End Colour", C.End, function(c) C.End = c end)
+            popup:slider("Start Transparency", 0, 1, C.StartTransparency, 2, function(v) C.StartTransparency = v end)
+            popup:slider("End Transparency", 0, 1, C.EndTransparency, 2, function(v) C.EndTransparency = v end)
+            popup:slider("Rotation", 0, 360, C.Rotation, 0, function(v) C.Rotation = v end)
+            popup:toggle("Animated", C.Animated, function(v) C.Animated = v end)
+            popup:slider("Speed", 1, 360, C.Speed, 0, function(v) C.Speed = v end)
+            popup:dropdown("Direction", { "Right", "Left" }, C.Direction, function(v) C.Direction = v end)
+        end)
+    end
     -- v0.0.26: Corners is 2D-only. Switching to Cube forces it off; you can't turn
     -- it on while Cube is selected.
     -- v0.0.28: switching Box Type ALSO forces Follow Direction off (it's Cube-only).
