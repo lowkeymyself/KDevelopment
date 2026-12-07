@@ -1,7 +1,7 @@
--- koffee v2.4.1
+-- koffee v2.5.0
 
 local Koffee = {}
-Koffee.Version = "2.4.1"
+Koffee.Version = "2.5.0"
 
 -- v0.93.15: CFrame.new(p, p), a zero .Unit or an inf input all give a NaN CFrame and
 -- nothing throws. Written to the camera that dropped the client, so camera and own
@@ -1237,6 +1237,43 @@ do
             url  = "https://raw.githubusercontent.com/lowkeymyself/koffee-assets/main/Verdana.ttf",
             file = "Koffee/fonts/Verdana.ttf",
         },
+        -- v2.5.0: Windows and pixel faces from the skids folder, rehosted on koffee-assets
+        ["Verdana Bold"] = {
+            url  = "https://raw.githubusercontent.com/lowkeymyself/koffee-assets/main/VerdanaBold.ttf",
+            file = "Koffee/fonts/VerdanaBold.ttf",
+        },
+        ["Tahoma"] = {
+            url  = "https://raw.githubusercontent.com/lowkeymyself/koffee-assets/main/Tahoma.ttf",
+            file = "Koffee/fonts/Tahoma.ttf",
+        },
+        ["Tahoma Bold"] = {
+            url  = "https://raw.githubusercontent.com/lowkeymyself/koffee-assets/main/TahomaBold.ttf",
+            file = "Koffee/fonts/TahomaBold.ttf",
+        },
+        ["Tahoma 8px"] = {
+            url  = "https://raw.githubusercontent.com/lowkeymyself/koffee-assets/main/Tahoma8px.ttf",
+            file = "Koffee/fonts/Tahoma8px.ttf",
+        },
+        ["Tahoma XP Bold"] = {
+            url  = "https://raw.githubusercontent.com/lowkeymyself/koffee-assets/main/TahomaXPBold.ttf",
+            file = "Koffee/fonts/TahomaXPBold.ttf",
+        },
+        ["Windows XP Tahoma"] = {
+            url  = "https://raw.githubusercontent.com/lowkeymyself/koffee-assets/main/WindowsXPTahoma.ttf",
+            file = "Koffee/fonts/WindowsXPTahoma.ttf",
+        },
+        ["Minecraftia"] = {
+            url  = "https://raw.githubusercontent.com/lowkeymyself/koffee-assets/main/Minecraftia.ttf",
+            file = "Koffee/fonts/Minecraftia.ttf",
+        },
+        ["Proggy Tiny"] = {
+            url  = "https://raw.githubusercontent.com/lowkeymyself/koffee-assets/main/ProggyTiny.ttf",
+            file = "Koffee/fonts/ProggyTiny.ttf",
+        },
+        ["Smallest Pixel 7"] = {
+            url  = "https://raw.githubusercontent.com/lowkeymyself/koffee-assets/main/SmallestPixel7.ttf",
+            file = "Koffee/fonts/SmallestPixel7.ttf",
+        },
         -- v1.9.5: built-ins resolve through Enum.Font and Font.fromEnum. The
         -- rbxasset://fonts/families/*.json paths these used to point at are not shipped
         -- by current clients, so all of them quietly rendered as the default face.
@@ -1264,6 +1301,9 @@ do
         "Minecraft Bold", "Minecraft Regular", "ImGui", "Fortnite",
         -- v1.9.5: hosted faces first, then the built-in families
         "Noto Sans", "Inter", "Verdana", "Rajdhani", "Chakra Petch",
+        -- v2.5.0: the rehosted Windows and pixel faces
+        "Verdana Bold", "Tahoma", "Tahoma Bold", "Tahoma 8px", "Tahoma XP Bold",
+        "Windows XP Tahoma", "Minecraftia", "Proggy Tiny", "Smallest Pixel 7",
         "Bebas Neue", "Orbitron", "JetBrains Mono", "Roboto Mono",
         "Sarpanch", "Ubuntu", "Roboto", "Nunito", "Source Sans Pro",
         "Merriweather", "Fredoka One", "Luckiest Guy", "Bangers",
@@ -7075,6 +7115,14 @@ local ESP = {
         -- shows the hittable area. Untouched rigs keep SizingType.
         HitboxBox      = false,
         RenderDistance = 1000,
+        -- v2.5.0: Part Projection does each body part's 8 corners in camera space from
+        -- one transform instead of 8 engine projections. Refresh Rate 0 = every frame.
+        PartProjection = false,
+        RefreshRate    = 0,
+        -- v2.5.0: [E]/[T]/[F]/[N] in front of the name (Team Check right-click)
+        TeamTags       = false,
+        TagColors      = { E = Color3.fromRGB(255, 70, 70), T = Color3.fromRGB(70, 150, 255),
+                           F = Color3.fromRGB(255, 205, 70), N = Color3.fromRGB(110, 230, 130) },
         -- v0.11.0 COLOR MODE. One master that resolves the colour for every Second-Interface element (box, cube, corners, skeleton, tracer, head dot, name/distance text, health bar) instead of each carrying a flat swatch. "Static" returns nil so every element keeps its own configured colour: i.e. exactly the pre-v0.11 behaviour, and the default. Gradient animated A2/B2 ramp, targets spread along it Rainbow hue cycle, targets spread across the wheel Health red -> amber -> green by the target's health fraction Team team colour for allies, visible/hidden colour otherwise Distance ColorNear -> ColorFar across RenderDistance
         ColorMode      = "Static",
         ColorNear      = Color3.fromRGB(120, 255, 140),
@@ -7141,6 +7189,10 @@ local ESP = {
         -- the player's head points at you within Angle degrees.
         Weapon         = { Enabled = false, Color = Color3.fromRGB(205, 205, 205), TextSize = 12 },
         Staring        = { Enabled = false, Color = Color3.fromRGB(255, 95, 85), Angle = 10 },
+        -- v2.5.0: movement flags on the same tag line (walking / airborne / swimming)
+        Movement       = { Enabled = false, Walking = true, Jumping = true, Swimming = true,
+                           WalkColor = Color3.fromRGB(150, 220, 255), JumpColor = Color3.fromRGB(255, 220, 110),
+                           SwimColor = Color3.fromRGB(80, 170, 255), WalkSpeed = 2 },
         -- v0.99.19: rivals projectiles in flight (rockets, grenades, arrows...)
         Projectiles    = { Enabled = false, Color = Color3.fromRGB(255, 120, 60), ShowOwn = false,
                            Path = true, Blast = true, Labels = true },
@@ -7211,6 +7263,10 @@ local ESP = {
         Lerp     = false,   -- v0.99.1: bar eases toward the new value instead of snapping
         Text    = false,            -- show the health number
         TextPos = "Above Name",     -- "Above Name" ([hp] Name) | "On Health Bar"
+        -- v2.5.0: hp number at the top of the fill, shown only while hurt
+        Number     = false,
+        NumberSide = "Left",        -- "Left" | "Right" | "Center"
+        NumberSize = 11,
     },
     -- v0.0.21: Tracer: line from a screen origin to the target.
     -- v0.0.25: Location = where on the target the tracer points (Below/Middle/Above).
@@ -7241,6 +7297,13 @@ registerConfig("esp_indicators", ESP.Indicators)
 registerConfig("esp_health",     ESP.Health)
 registerConfig("esp_tracer",     ESP.Tracer)
 registerConfig("esp_colors",     ESP.Colors)
+-- v2.5.0: Distance Fade and Glow sit outside the tables the NPC bundle swaps, so one
+-- setting covers player rigs, NPC rigs, chams and the off-screen arrows.
+ESP.Fade = { Enabled = false, Distance = 600, Start = 0.5, Min = 0 }
+ESP.Glow = { Enabled = false, Color = Color3.fromRGB(255, 255, 255), MatchColor = true, Style = "Soft",
+    Size = 14, Transparency = 0.35, Box = true, HealthBar = true, HeadDot = true, Tracer = false }
+registerConfig("esp_fade", ESP.Fade)
+registerConfig("esp_glow", ESP.Glow)
 
 -- v0.53.0: NPC ESP is a full mirror of the player ESP config, registered separately so players and NPCs keep independent looks. The shared renderer swaps ESP.* to this bundle per NPC rig (synchronous, restored same frame). IIFE so the helper locals cost no main-chunk register (file rides the 200 cap).
 ;(function()
@@ -8403,14 +8466,47 @@ function ESP._projectAlgorithm(character, characterOnly, bodyParts, rig)
         end end end
     end
 
+    -- v2.5.0 PART PROJECTION: one camera-space transform per part, then its 8 corners
+    -- in plain arithmetic. Same pinhole as WorldToViewportPoint, no engine calls.
+    local scanPart = scan
+    if ESP.Config.PartProjection then
+        local vs = ESP._vpSize or cam.ViewportSize
+        local fpx = ESP._fpx or (vs.Y / (2 * math.tan(math.rad(cam.FieldOfView) * 0.5)))
+        local hvx, hvy = vs.X * 0.5, vs.Y * 0.5
+        local cinv = cam.CFrame:Inverse()
+        scanPart = function(part)
+            if not part or not part.Parent then return end
+            local ps = part.Size
+            local hx, hy, hz = ps.X * 0.5, ps.Y * 0.5, ps.Z * 0.5
+            local x, y, z, r00, r01, r02, r10, r11, r12, r20, r21, r22 = (cinv * part.CFrame):GetComponents()
+            local ax, ay, az = r00 * hx, r10 * hx, r20 * hx
+            local bx, by, bz = r01 * hy, r11 * hy, r21 * hy
+            local qx, qy, qz = r02 * hz, r12 * hz, r22 * hz
+            for sa = -1, 1, 2 do for sb = -1, 1, 2 do for sc = -1, 1, 2 do
+                local d = -(z + sa * az + sb * bz + sc * qz)
+                if d > 0 then
+                    local k = fpx / d
+                    local sx = hvx + (x + sa * ax + sb * bx + sc * qx) * k
+                    local sy = hvy - (y + sa * ay + sb * by + sc * qy) * k
+                    anyInFront = true
+                    if sx < minX then minX = sx end
+                    if sx > maxX then maxX = sx end
+                    if sy < minY then minY = sy end
+                    if sy > maxY then maxY = sy end
+                    sumZ = sumZ + d; zN = zN + 1
+                end
+            end end end
+        end
+    end
+
     if character:IsA("BasePart") then
         -- defensive: a bare-part NPC (NPCs are forced to Bounding upstream, so this
         -- rarely runs) is just its own box.
-        scan(character)
+        scanPart(character)
     else
         local parts = ESP._algoParts(character, characterOnly, bodyParts, rig)
         if not parts or #parts == 0 then return nil, false, false end
-        for _, part in ipairs(parts) do scan(part) end
+        for _, part in ipairs(parts) do scanPart(part) end
     end
 
     if not anyInFront or zN == 0 or minX == math.huge then return nil, false, false end
@@ -8582,6 +8678,253 @@ function ESP._place(o, x, y, w, h)
     if not c then c = {}; ESP._wc[o] = c end
     if c.px ~= x or c.py ~= y then o.Position = UDim2.fromOffset(x, y); c.px, c.py = x, y end
     if w and (c.sw ~= w or c.sh ~= h) then o.Size = UDim2.fromOffset(w, h); c.sw, c.sh = w, h end
+end
+
+-- v2.5.0 DISTANCE FADE. While a faded rig draws, ESP._set is swapped for _setFade,
+-- which scales each transparency write by the rig's alpha. Off, the swap never happens.
+ESP._fadeA = 1
+ESP._setPlain = ESP._set
+ESP._FADEK = { BackgroundTransparency = true, TextTransparency = true, ImageTransparency = true,
+    Transparency = true, GroupTransparency = true }
+function ESP._setFade(o, k, v)
+    if ESP._FADEK[k] then v = 1 - (1 - v) * ESP._fadeA end
+    local c = ESP._wc[o]
+    if not c then c = {}; ESP._wc[o] = c end
+    if c[k] ~= v then o[k] = v; c[k] = v end
+end
+function ESP.fadeAlpha(dist)
+    local F = ESP.Fade
+    if not (F and F.Enabled and dist) then return 1 end
+    local far = math.max(F.Distance or 600, 1)
+    local near = far * math.clamp(F.Start or 0.5, 0, 0.95)
+    if dist <= near then return 1 end
+    local t = math.clamp((dist - near) / (far - near), 0, 1)
+    local a = 1 - t * (1 - math.clamp(F.Min or 0, 0, 1))
+    return math.floor(a * 32 + 0.5) / 32
+end
+-- transparencies the draw code never writes (fixed at creation), per class
+ESP._FADECLS = {
+    Frame = { "BackgroundTransparency" }, TextLabel = { "TextTransparency", "BackgroundTransparency" },
+    ImageLabel = { "ImageTransparency", "BackgroundTransparency" },
+    ViewportFrame = { "ImageTransparency", "BackgroundTransparency" },
+    UIStroke = { "Transparency" }, WireframeHandleAdornment = { "Transparency" },
+}
+ESP._FADEROOTS = { "boxOutlineFrame", "boxRoot", "headDot", "tracer", "healthBg", "pfp", "nameLbl", "distLbl", "flagLbl" }
+ESP._FADELISTS = { "cubeEdges", "skeleton", "lookLine" }
+function ESP._fadeList(rig)
+    local out = {}
+    local function add(o)
+        local ks = o and ESP._FADECLS[o.ClassName]
+        if ks then for _, k in ipairs(ks) do out[#out + 1] = o; out[#out + 1] = k end end
+    end
+    local function tree(o)
+        if not (o and o.Parent) then return end
+        add(o)
+        for _, d in ipairs(o:GetDescendants()) do add(d) end
+    end
+    for _, k in ipairs(ESP._FADEROOTS) do tree(rig[k]) end
+    for _, k in ipairs(ESP._FADELISTS) do
+        for _, o in ipairs(rig[k] or {}) do tree(o) end
+    end
+    if rig.skelAd then add(rig.skelAd.core); add(rig.skelAd.out) end
+    if rig.lookAd then add(rig.lookAd.core); add(rig.lookAd.out) end
+    return out
+end
+-- bases are captured the first time a rig fades and rewritten only when its alpha
+-- moves. A prop the draw code owns (it has an ESP._wc entry) is left to _setFade.
+function ESP._fadeStatics(rig, a)
+    local last = rig._fa
+    if a == 1 and (last == nil or last == 1) then return end
+    local now = os.clock()
+    if not rig._fl or now - (rig._flAt or 0) > 1 then
+        rig._fl, rig._flAt, last = ESP._fadeList(rig), now, nil
+    end
+    if last == a then return end
+    rig._fa = a
+    local fb = rig._fb
+    if not fb then fb = {}; rig._fb = fb end
+    local wc, fl = ESP._wc, rig._fl
+    for i = 1, #fl, 2 do
+        local o, k = fl[i], fl[i + 1]
+        local w = wc[o]
+        if w == nil or w[k] == nil then
+            local b = fb[o]
+            if not b then b = {}; fb[o] = b end
+            local base = b[k]
+            if base == nil then base = o[k]; b[k] = base end
+            o[k] = 1 - (1 - base) * a
+        end
+    end
+end
+
+-- v2.5.0 GLOW. A soft 9-slice ring parented to the element, so position, size,
+-- rotation and visibility come free. Shared.glow is the reusable piece.
+ESP._glows = setmetatable({}, { __mode = "k" })
+ESP._GLOWTEX = { Soft = "rbxassetid://18245826428", Pixel = "rbxassetid://110204605000367" }
+function Shared.glow(host, on, color, alpha, size, style)
+    local g = ESP._glows[host]
+    if not on then
+        if g then ESP._set(g, "Visible", false) end
+        return g
+    end
+    if not (g and g.Parent == host) then
+        g = Instance.new("ImageLabel")
+        g.Name = "KGlow"
+        g.BackgroundTransparency = 1
+        g.BorderSizePixel = 0
+        g.ScaleType = Enum.ScaleType.Slice
+        g.SliceCenter = Rect.new(21, 21, 79, 79)
+        g.Parent = host
+        ESP._glows[host] = g
+    end
+    local s = math.max(size or 14, 2)
+    local c = ESP._wc[g]
+    if not (c and c.gs == s) then
+        g.Size = UDim2.new(1, s * 2, 1, s * 2)
+        g.Position = UDim2.fromOffset(-s, -s)
+        g.SliceScale = s / 20
+        if not c then c = {}; ESP._wc[g] = c end
+        c.gs = s
+    end
+    ESP._set(g, "Image", ESP._GLOWTEX[style] or ESP._GLOWTEX.Soft)
+    ESP._set(g, "ResampleMode", style == "Pixel" and Enum.ResamplerMode.Pixelated or Enum.ResamplerMode.Default)
+    ESP._set(g, "ImageColor3", color)
+    ESP._set(g, "ImageTransparency", alpha)
+    ESP._set(g, "Visible", true)
+    return g
+end
+function ESP._glowRig(rig)
+    local G = ESP.Glow
+    local on = G.Enabled == true
+    rig._glowOn = on
+    local a, s, st = G.Transparency or 0.35, G.Size or 14, G.Style
+    local fixed = (not G.MatchColor) and G.Color or nil
+    local cube = ESP.Boxes.BoxType == "Cube"
+    local corners = ESP.Boxes.Corners and not cube
+    local box = on and G.Box
+    Shared.glow(rig.boxRoot, box and not cube and not corners,
+        fixed or (rig.boxOutline and rig.boxOutline.Color) or G.Color, a, s, st)
+    for _, f in ipairs(rig.boxCorners or {}) do
+        Shared.glow(f, box and corners, fixed or f.BackgroundColor3, a, s, st)
+    end
+    for _, e in ipairs(rig.cubeEdges or {}) do
+        Shared.glow(e, box and cube, fixed or e.BackgroundColor3, a, s, st)
+    end
+    Shared.glow(rig.healthBg, on and G.HealthBar, fixed or rig.healthFill.BackgroundColor3, a, s, st)
+    Shared.glow(rig.headDot, on and G.HeadDot, fixed or rig.headDot.BackgroundColor3, a, s, st)
+    Shared.glow(rig.tracer, on and G.Tracer, fixed or rig.tracer.BackgroundColor3, a, s, st)
+end
+
+-- v2.5.0 HEALTH NUMBER: the hp at the top of the fill, only while hurt. A child of
+-- the bar, so it hides and moves with it; Side picks the edge it hangs off.
+ESP._HPAP = { Left = Vector2.new(1, 0.5), Right = Vector2.new(0, 0.5), Center = Vector2.new(0.5, 0.5) }
+function ESP._hpNum(rig, hum, frac, col)
+    local H = ESP.Health
+    local lbl = rig.hpNum
+    local hp = hum and hum.Health or 0
+    if not (H.Number and hum and hp > 0 and hp < hum.MaxHealth) then
+        if lbl then ESP._set(lbl, "Visible", false) end
+        return
+    end
+    if not (lbl and lbl.Parent) then
+        lbl = makeTextTag(rig.healthBg, 0.5, H.NumberSize or 11)
+        rig.hpNum, rig._fl = lbl, nil
+    end
+    local side = ESP._HPAP[H.NumberSide] and H.NumberSide or "Left"
+    local y = math.floor((1 - frac) * 200 + 0.5) / 200
+    local c = ESP._wc[lbl]
+    if not (c and c.hy == y and c.hs == side) then
+        lbl.AnchorPoint = ESP._HPAP[side]
+        if side == "Right" then
+            lbl.Position = UDim2.new(1, 3, y, 0)
+        elseif side == "Center" then
+            lbl.Position = UDim2.new(0.5, 0, y, 0)
+        else
+            lbl.Position = UDim2.new(0, -3, y, 0)
+        end
+        if not c then c = {}; ESP._wc[lbl] = c end
+        c.hy, c.hs = y, side
+    end
+    local ts = H.NumberSize or 11
+    ESP._set(lbl, "TextSize", Theme.FeiOn and math.round(ts * Theme.FeiScale) or ts)
+    ESP._set(lbl, "Text", tostring(math.floor(hp + 0.5)))
+    ESP._set(lbl, "TextColor3", col)
+    ESP._set(lbl, "Visible", true)
+end
+
+-- v2.5.0 TEAM TAGS: friend, team, neutral (no team in an FFA game) or enemy, cached
+-- per rig for half a second. Players only; NPC and preview rigs get none.
+function ESP._teamTag(rig, plr)
+    local C = ESP.Config
+    if not C.TeamTags or rig.isNPC or rig.preview or typeof(plr) ~= "Instance" or plr == LocalPlayer then
+        return nil
+    end
+    local now = os.clock()
+    if rig._tagAt and now - rig._tagAt < 0.5 then return rig._tag end
+    rig._tagAt = now
+    local k = "E"
+    if isFriend(plr) then
+        k = "F"
+    elseif isTeammate(plr) or isSameTeam(plr) then
+        k = "T"
+    elseif plr.Team == nil and plr.Neutral then
+        k = "N"
+    end
+    local col = (C.TagColors and C.TagColors[k]) or Color3.new(1, 1, 1)
+    rig._tag = '[<font color="#' .. col:ToHex() .. '">' .. k .. "</font>] "
+    return rig._tag
+end
+
+-- v2.5.0 MOVEMENT FLAGS: humanoid state first (remote states replicate), then the
+-- root's vertical speed for airborne, then its horizontal speed for walking.
+function ESP._moveFlag(rig, M)
+    local char = rig.character
+    local hum = char and char:FindFirstChildOfClass("Humanoid")
+    local root = rig.torso
+    if not (hum and root) then return nil end
+    local st = hum:GetState()
+    local S = Enum.HumanoidStateType
+    if st == S.Swimming then
+        if M.Swimming ~= false then return "SWIMMING", M.SwimColor end
+        return nil
+    end
+    local v = root.AssemblyLinearVelocity
+    if st == S.Jumping or st == S.Freefall or (math.abs(v.Y) > 4 and hum.FloorMaterial == Enum.Material.Air) then
+        if M.Jumping ~= false then return "JUMPING", M.JumpColor end
+        return nil
+    end
+    local ws = M.WalkSpeed or 2
+    if M.Walking ~= false and v.X * v.X + v.Z * v.Z > ws * ws then return "WALKING", M.WalkColor end
+    return nil
+end
+
+-- v2.5.0: your torso's viewport point for every "Character" origin (tracers, FOV,
+-- crosshair). nil with no character or with the torso behind the camera.
+function Shared.torsoScreen(cam)
+    cam = cam or Workspace.CurrentCamera
+    local ch = LocalPlayer.Character
+    if not (cam and ch) then return nil end
+    local t = Shared._tsPart
+    if not (t and t.Parent == ch) then
+        t = ch:FindFirstChild("UpperTorso") or ch:FindFirstChild("Torso") or ch:FindFirstChild("HumanoidRootPart")
+        Shared._tsPart = t
+    end
+    if not t then return nil end
+    local sp = cam:WorldToViewportPoint(t.Position)
+    if sp.Z <= 0 then return nil end
+    return sp.X, sp.Y
+end
+
+-- v2.5.0 REFRESH RATE: true when the ESP may redraw this frame. 0 = every frame;
+-- otherwise the next slot steps by one period so the average rate holds.
+function ESP._due(key)
+    local rr = ESP.Config.RefreshRate
+    if not rr or rr <= 0 then return true end
+    local now, due = os.clock(), ESP[key] or 0
+    if now < due then return false end
+    local per = 1 / rr
+    ESP[key] = (now - due > per) and (now + per) or (due + per)
+    return true
 end
 
 -- v1.7.0: hue ramp for Health Rainbow. Ends match (both red) so the scroll wraps
@@ -8841,9 +9184,12 @@ local function updateBillboards(rig, plr, dist, overrideColor)
         local hum = rig.character:FindFirstChildOfClass("Humanoid")
         if hum then prefix = "[" .. math.floor(hum.Health + 0.5) .. "] " end
     end
-    local nameStr = prefix
+    -- v2.5.0: team tag leads the line; with it on the label is RichText, so escape
+    local tag = ESP._teamTag(rig, plr)
+    local nameStr = (tag or "") .. prefix
     if names.Enabled then
         local n = (names.Type == "Display Name") and plr.DisplayName or plr.Name
+        if tag then n = n:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;") end
         nameStr = nameStr .. n
     end
     local showName = nameStr ~= ""
@@ -8875,6 +9221,7 @@ local function updateBillboards(rig, plr, dist, overrideColor)
 
     -- NAME (bottom-anchored just above the head top)
     if headOn and showName then
+        ESP._set(rig.nameLbl, "RichText", tag ~= nil)
         ESP._set(rig.nameLbl, "Text", nameStr)
         ESP._set(rig.nameLbl, "TextSize", Theme.FeiOn
             and math.round((names.TextSize or 14) * Theme.FeiScale)
@@ -8962,14 +9309,16 @@ function ESP._weaponOf(plr, char)
     return tool and tool.Name or nil
 end
 function ESP._flags(rig, plr, cam, grad, overrideColor, outlineOn, outlineCol, styleTextBg)
-    local W, S = ESP.Indicators.Weapon, ESP.Indicators.Staring
-    if not ((W.Enabled or S.Enabled) and plr and cam and not rig.isNPC) then
+    local W, S, M = ESP.Indicators.Weapon, ESP.Indicators.Staring, ESP.Indicators.Movement
+    local mOn = M ~= nil and M.Enabled == true
+    if not ((W.Enabled or S.Enabled or mOn) and plr and cam and not rig.isNPC) then
         if rig.flagLbl then rig.flagLbl.Visible = false end
         return
     end
     if not (rig.flagLbl and rig.flagLbl.Parent) then
         rig.flagLbl = makeTextTag(ESP.BoxLayer, 0, W.TextSize or 12)
         rig.flagLbl.RichText = true
+        rig._fl = nil
     end
     local lbl = rig.flagLbl
     local char = plr.Character
@@ -8993,6 +9342,10 @@ function ESP._flags(rig, plr, cam, grad, overrideColor, outlineOn, outlineCol, s
     if W.Enabled and rig._wpn then parts[#parts + 1] = rig._wpn end
     if stare then
         parts[#parts + 1] = '<font color="#' .. S.Color:ToHex() .. '">STARING</font>'
+    end
+    if mOn then
+        local mt, mc = ESP._moveFlag(rig, M)
+        if mt then parts[#parts + 1] = '<font color="#' .. mc:ToHex() .. '">' .. mt .. "</font>" end
     end
     if #parts == 0 then lbl.Visible = false; return end
     local feet = rig.torso.Position - Vector3.new(0, 3.2, 0)
@@ -9277,7 +9630,7 @@ espRayParams.FilterType = Enum.RaycastFilterType.Exclude
 -- v0.53.0: per-rig draw, shared by players and NPCs. NPC rigs pass isNPC=true
 -- (skipping the team / friend / self / target-lock gates) with ESP.* config-
 -- swapped to Shared.NPCESP by the caller. continue became return on extraction.
-function Shared.espDrawRig(plr, entry, cam, camPos, isNPC)
+function Shared._espDrawCore(plr, entry, cam, camPos, isNPC)
         local rig = entry.rig
         -- v0.0.15 hard life gate. Torso (HRP) replaces head as the anchor: head is above the visible body so anchoring there produced boxes offset upward + reading as "grabbing UI." Torso sits at hip level, centered on the visible body. If the torso reference goes stale (rig-swapping games, respawn mid-frame), re-resolve from character.
         if not rig then return end
@@ -9579,7 +9932,7 @@ function Shared.espDrawRig(plr, entry, cam, camPos, isNPC)
                                 e.Size = UDim2.new(0, segLen, 0, thick)
                                 e.Rotation = math.deg(math.atan2(dy, dx))
                                 e.BackgroundColor3 = boxColor
-                                e.BackgroundTransparency = 0
+                                ESP._set(e, "BackgroundTransparency", 0)
                                 e.Visible = true
                                 applyLineOutline(e, outlineOn, outlineCol, outlineThick)
                                 applyLineGradient(e, lineGradOn)
@@ -9606,7 +9959,7 @@ function Shared.espDrawRig(plr, entry, cam, camPos, isNPC)
                         aEdge.Size = UDim2.new(0, length, 0, thick)
                         aEdge.Rotation = math.deg(math.atan2(dy, dx))
                         aEdge.BackgroundColor3 = boxColor
-                        aEdge.BackgroundTransparency = 0
+                        ESP._set(aEdge, "BackgroundTransparency", 0)
                         aEdge.Visible = true
                         applyLineOutline(aEdge, outlineOn, outlineCol, outlineThick)
                         applyLineGradient(aEdge, lineGradOn)
@@ -9797,6 +10150,7 @@ function Shared.espDrawRig(plr, entry, cam, camPos, isNPC)
             else
                 ESP._set(rig.healthTxt, "Visible", false)
             end
+            ESP._hpNum(rig, hum, frac, barColor)
         else
             ESP._set(rig.healthBg, "Visible", false)
         end
@@ -9806,7 +10160,7 @@ function Shared.espDrawRig(plr, entry, cam, camPos, isNPC)
             local vp = ESP._vp or viewport()
             local ox, oy
             local o = ESP.Tracer.Origin
-            if o == "Mouse" and ESP._vp then o = "Bottom" end
+            if (o == "Mouse" or o == "Character") and ESP._vp then o = "Bottom" end
             if o == "Mouse" then
                 local m = UserInputService:GetMouseLocation()
                 ox, oy = m.X, m.Y
@@ -9814,9 +10168,11 @@ function Shared.espDrawRig(plr, entry, cam, camPos, isNPC)
                 ox, oy = vp.X * 0.5, 0
             elseif o == "Middle" then
                 ox, oy = vp.X * 0.5, vp.Y * 0.5
-            else
-                ox, oy = vp.X * 0.5, vp.Y   -- Bottom
+            elseif o == "Character" then
+                -- v2.5.0: from your own torso; off screen it falls back to Bottom
+                ox, oy = Shared.torsoScreen(cam)
             end
+            if not ox then ox, oy = vp.X * 0.5, vp.Y end   -- Bottom
             -- v0.0.25: Location = which point on the target the tracer ends at.
             local loc = ESP.Tracer.Location
             local tx2, ty2 = (minX + maxX) * 0.5, maxY   -- Below (feet), default fallback
@@ -9838,6 +10194,26 @@ function Shared.espDrawRig(plr, entry, cam, camPos, isNPC)
         else
             ESP._set(rig.tracer, "Visible", false)
         end
+end
+
+-- v2.5.0: every rig draw goes through here. Distance Fade swaps in the fading _set
+-- for the draw, glow decorates what was drawn, then the statics pass fades what the
+-- draw never writes. An error still restores the plain _set before it is rethrown.
+function Shared.espDrawRig(plr, entry, cam, camPos, isNPC)
+    local rig = entry.rig
+    if not rig then return end
+    local a = 1
+    if ESP.Fade.Enabled and not rig.preview and rig.torso then
+        a = ESP.fadeAlpha((rig.torso.Position - camPos).Magnitude)
+    end
+    if a ~= 1 then ESP._fadeA = a; ESP._set = ESP._setFade end
+    local ok, err = pcall(Shared._espDrawCore, plr, entry, cam, camPos, isNPC)
+    if ok and not rig._hid and (ESP.Glow.Enabled or rig._glowOn) then
+        ok, err = pcall(ESP._glowRig, rig)
+    end
+    ESP._set, ESP._fadeA = ESP._setPlain, 1
+    if not ok then error(err, 0) end
+    if not rig._hid then ESP._fadeStatics(rig, a) end
 end
 
 -- v0.53.0: NPC ESP rigs, keyed by model, drawn through the shared espDrawRig with ESP.* config-swapped to Shared.NPCESP. Own render loop so it is independent of the player ESP module toggle; a cheap no-op until NPCs exist and the master is on. IIFE so its state costs no main-chunk register (the file rides the 200 ceiling).
@@ -9886,6 +10262,7 @@ RunService.RenderStepped:Connect(function()
         if Shared.clearNpcRigs then pcall(Shared.clearNpcRigs); Shared.clearNpcRigs = nil end
         return
     end
+    if not ESP._due("_npcDue") then return end   -- v2.5.0: Refresh Rate caps NPC rigs too
     local cam = Workspace.CurrentCamera
     if cam then Shared.updateNpcRigs(cam, cam.CFrame.Position) end
     ESP._animGrad = nil
@@ -9985,8 +10362,14 @@ end)
                 if c then col = c end
             end
             a.img.ImageColor3 = col
-            -- nearer threats read stronger
-            a.img.ImageTransparency = math.clamp((dist - 60) / 900, 0, 0.55)
+            -- nearer threats read stronger; v2.5.0: Distance Fade scales on top
+            local fa = ESP.fadeAlpha(dist)
+            a.img.ImageTransparency = 1 - (1 - math.clamp((dist - 60) / 900, 0, 0.55)) * fa
+            if a.fa ~= fa then
+                a.fa = fa
+                a.sh.ImageTransparency = 1 - 0.45 * fa
+                a.lbl.TextTransparency = 1 - fa
+            end
             a.img.Visible = true
             a.sh.Size = UDim2.fromOffset(sz * 1.25, sz * 1.25)
             a.sh.Position = UDim2.fromOffset(ax + 1, ay + 2)
@@ -10048,6 +10431,7 @@ local function updateESPRigs()
     end
     local cam = Workspace.CurrentCamera
     if not cam then return end
+    if not ESP._due("_drawDue") then return end   -- v2.5.0 Refresh Rate
     rescanRigs(applyESP, stripESP)   -- self-throttled, see rescanRigs
     local camPos = cam.CFrame.Position
     ESP._vpSize = cam.ViewportSize
@@ -14055,6 +14439,10 @@ local Combat = {
         if cfg and cfg.Origin == "Mouse" then
             local m = UserInputService:GetMouseLocation()
             defX, defY = m.X, m.Y
+        elseif cfg and cfg.Origin == "Character" then
+            -- v2.5.0: your torso on screen; centre while it is off screen
+            local tx, ty = Shared.torsoScreen()
+            if tx then defX, defY = tx, ty end
         end
         if cfg and cfg.Follow and cfg.Follow.Enabled then
             local cx = cfg.Follow._screenX or defX
@@ -15566,6 +15954,9 @@ local Combat = {
         if cfg.Origin == "Mouse" then
             local m = UserInputService:GetMouseLocation()
             defX, defY = m.X, m.Y
+        elseif cfg.Origin == "Character" then
+            local tx, ty = Shared.torsoScreen()
+            if tx then defX, defY = tx, ty end
         end
         -- resolve the follow target: a Part, not a Player.
         local part
@@ -15773,10 +16164,40 @@ local Combat = {
         "moan 1", "moan 2", "moan 3", "moan 4",
         -- v0.99.3: Harion's packs that Koffee had no file for (plain asset ids)
         "gamesense", "osu", "tf2", "minecraft hit",
+        -- v2.5.0: every skid hit sound that plays and whose name is not taken (asset ids)
+        "rust headshot", "laser", "steve", "call of duty", "bat", "tf2 critical", "saber",
+        "bameware", "notif", "shutter", "rifk7", "lazer beam", "windows xp error", "tf2 hitsound",
+        "bow hit", "bow", "onenn", "tf2 pan", "mario", "pick", "sans", "fart", "big", "vine",
+        "bruh", "fatality", "minecraft", "bamboo", "weeb", "beep", "bambi", "stone",
+        "old fatality", "click", "ding", "snow", "slime", "among us", "one", "bullet deflect",
+        "default", "blood sfx", "blood burst", "blood hit",
     }
     local SND_ASSET = {
         gamesense = "rbxassetid://4817809188", osu = "rbxassetid://7149255551",
         tf2 = "rbxassetid://2868331684", ["minecraft hit"] = "rbxassetid://4018616850",
+        ["rust headshot"] = "rbxassetid://138750331387064", laser = "rbxassetid://7837461331",
+        steve = "rbxassetid://4965083997", ["call of duty"] = "rbxassetid://5952120301",
+        bat = "rbxassetid://3333907347", ["tf2 critical"] = "rbxassetid://296102734",
+        saber = "rbxassetid://8415678813", bameware = "rbxassetid://3124331820",
+        notif = "rbxassetid://6696469190", shutter = "rbxassetid://10066921516",
+        rifk7 = "rbxassetid://9102080552", ["lazer beam"] = "rbxassetid://130791043",
+        ["windows xp error"] = "rbxassetid://160715357",
+        ["tf2 hitsound"] = "rbxassetid://3455144981", ["bow hit"] = "rbxassetid://1053296915",
+        bow = "rbxassetid://3442683707", onenn = "rbxassetid://7349055654",
+        ["tf2 pan"] = "rbxassetid://3431749479", mario = "rbxassetid://5709456554",
+        pick = "rbxassetid://1347140027", sans = "rbxassetid://3188795283",
+        fart = "rbxassetid://130833677", big = "rbxassetid://5332005053",
+        vine = "rbxassetid://5332680810", bruh = "rbxassetid://4578740568",
+        fatality = "rbxassetid://6534947869", minecraft = "rbxassetid://5869422451",
+        bamboo = "rbxassetid://3769434519", weeb = "rbxassetid://6442965016",
+        beep = "rbxassetid://8177256015", bambi = "rbxassetid://8437203821",
+        stone = "rbxassetid://3581383408", ["old fatality"] = "rbxassetid://6607142036",
+        click = "rbxassetid://8053704437", ding = "rbxassetid://7149516994",
+        snow = "rbxassetid://6455527632", slime = "rbxassetid://6916371803",
+        ["among us"] = "rbxassetid://5700183626", one = "rbxassetid://7380502345",
+        ["bullet deflect"] = "rbxassetid://1657157666", default = "rbxassetid://330595293",
+        ["blood sfx"] = "rbxassetid://8164951181", ["blood burst"] = "rbxassetid://3781479909",
+        ["blood hit"] = "rbxassetid://429400881",
     }
     local SoundService = game:GetService("SoundService")
     local hitSnd = Instance.new("Sound"); hitSnd.Name = "KHitSnd"; hitSnd.Parent = SoundService
@@ -16777,7 +17198,7 @@ local Combat = {
         -- tight legit setup: it is the "only fire when the crosshair is basically
         -- on them" case: and 20px was already a generous cone at close range.
         slider(parent, "Size", 1, 500, F.Size, 0, function(v) F.Size = v end)
-        dropdown(parent, "Origin", { "Center", "Mouse" }, F.Origin, function(v) F.Origin = v end)
+        dropdown(parent, "Origin", { "Center", "Mouse", "Character" }, F.Origin, function(v) F.Origin = v end)
         -- v0.50.0 target priority. Lives in the FOV tab but scores regardless
         -- of the ring: Crosshair picks nearest the center, Distance the nearest
         -- player in the world, Health the weakest player by health fraction.
@@ -18577,8 +18998,11 @@ end
             return 1 - s ^ (math.max(dt, 0.0001) * 60)
         end
         local cx, cy
-        if cfg.Origin == "Mouse" then
-            local m = UserInputService:GetMouseLocation()
+        -- v2.5.0: Character tracks your torso through the same smoothing as Mouse
+        local chX, chY
+        if cfg.Origin == "Character" then chX, chY = Shared.torsoScreen() end
+        if cfg.Origin == "Mouse" or chX then
+            local m = chX and Vector2.new(chX, chY) or UserInputService:GetMouseLocation()
             local tx, ty = m.X + cfg.OffsetX, m.Y + cfg.OffsetY
             local a = lerpF(math.clamp(cfg.MouseSmoothness or 0, 0, 0.98))
             local lx = cfg._mouseX or tx
@@ -23178,6 +23602,8 @@ Koffee.Auras = {
                  Height = 1, Alpha = 0.15 },
     Wings    = { Style = "Feathered", Color = Color3.fromRGB(255, 255, 255), Color2 = Color3.fromRGB(205, 220, 255),
                  Size = 1, Motion = 1, Fidget = true, FidgetDelay = 6, Alpha = 0 },
+    -- v2.5.0: particle auras off your body (Lightning / Swirl / Juju textures)
+    Particles = { Style = "Lightning", Color = Color3.fromRGB(0, 132, 255), Rate = 1, Size = 1 },
 }
 registerConfig("self_auras", Koffee.Auras)
 ;(function()
@@ -23903,6 +24329,67 @@ registerConfig("self_auras", Koffee.Auras)
         paint(feet.gimg, c1:Lerp(c2, 0.3), math.clamp(0.35 + alpha * 0.6, 0, 1))
     end
 
+    -- :: particle aura :: v2.5.0. One emitter on a box host the size of your body.
+    -- Values follow the skid emitters; Rate and Size scale them, colour is the fx colour.
+    local PA_STYLE = {
+        Lightning = { tex = "rbxassetid://16664675233", rate = 50, life = { 0.5, 1 }, speed = { 0.5, 1 },
+            size = { 3, 2 }, alpha = { { 0, 0.5 }, { 1, 1 } }, light = 1, bright = 10, flip = "Grid4x4",
+            orient = "FacingCamera", spin = { 0, 0 } },
+        Swirl = { tex = "rbxassetid://14477910720", rate = 5, life = { 0.1, 1 }, speed = { 0.01, 0.01 },
+            size = { 7, 7 }, alpha = { { 0, 0 }, { 1, 0 } }, light = 0, bright = 1, flip = "None",
+            orient = "VelocityPerpendicular", spin = { 360, 360 } },
+        Juju = { tex = "rbxassetid://11189077263", rate = 25, life = { 0.25, 0.25 }, speed = { 0.001, 0.001 },
+            size = { 6, 6 }, alpha = { { 0, 1 }, { 0.25, 0 }, { 1, 1 } }, light = 1, bright = 1, flip = "Grid2x2",
+            orient = "VelocityPerpendicular", spin = { 500, 1000 } },
+    }
+    local pa = {}
+    local function paDrop() dropAll({ pa.host }); pa = {} end
+    local function paStep(ctx)
+        local cfg, h = A.Particles, H()
+        local st = PA_STYLE[cfg.Style] and cfg.Style or "Lightning"
+        local S = PA_STYLE[st]
+        if not pa.host then
+            local p = h.part()
+            p.Transparency = 1
+            local em = Instance.new("ParticleEmitter")
+            em.Shape = Enum.ParticleEmitterShape.Box
+            em.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+            em.EmissionDirection = Enum.NormalId.Top
+            em.LockedToPart = true
+            em.LightInfluence = 0
+            em.Drag = 0
+            em.ZOffset = 1
+            em.Parent = p
+            pa.host, pa.em = p, em
+        end
+        local em = pa.em
+        local sz = math.max(cfg.Size or 1, 0.1)
+        local sig = st .. "|" .. sz
+        if pa.sig ~= sig then
+            pa.sig = sig
+            em.Texture = S.tex
+            em.Lifetime = NumberRange.new(S.life[1], S.life[2])
+            em.Speed = NumberRange.new(S.speed[1], S.speed[2])
+            em.RotSpeed = NumberRange.new(S.spin[1], S.spin[2])
+            em.Rotation = NumberRange.new(-360, 360)
+            em.SpreadAngle = Vector2.new(360, 360)
+            em.Size = NumberSequence.new(S.size[1] * sz, S.size[2] * sz)
+            local kp = {}
+            for i, k in ipairs(S.alpha) do kp[i] = NumberSequenceKeypoint.new(k[1], k[2]) end
+            em.Transparency = NumberSequence.new(kp)
+            em.LightEmission, em.Brightness = S.light, S.bright
+            em.Orientation = Enum.ParticleOrientation[S.orient]
+            em.FlipbookLayout = Enum.ParticleFlipbookLayout[S.flip]
+            em.FlipbookMode = (S.flip == "None") and Enum.ParticleFlipbookMode.Loop or Enum.ParticleFlipbookMode.OneShot
+        end
+        local rate = S.rate * math.clamp(cfg.Rate or 1, 0, 4)
+        if pa.rate ~= rate then pa.rate = rate; em.Rate = rate end
+        em.Color = ColorSequence.new(col(cfg, 0), col(cfg, 0.5))
+        em.Enabled = not ctx.fp
+        pa.host.Size = Vector3.new(2, 5, 1)
+        pa.host.CFrame = ctx.root.CFrame * CFrame.new(0, -0.4, 0)
+    end
+
     local MODS = {
         { "aura_ring", "Aura Ring", ringStep, ringDrop },
         { "aura_feet", "Feet Aura", feetStep, feetDrop },
@@ -23913,21 +24400,22 @@ registerConfig("self_auras", Koffee.Auras)
         { "aura_shed", "Shedding", shedStep, shedDrop },
         { "aura_itemglow", "Held Item Glow", igStep, igDrop },
         { "aura_wings", "Wings", wingStep, wingDrop },
+        { "aura_particles", "Particle Aura", paStep, paDrop },
     }
     -- v0.90.0 Apply To: each subject gets its own copy of every aura's state; the
     -- singletons above are swapped in per subject and written back after its pass
     local actx = {}
     local function newK()
         return { ring = {}, dome = {}, orb = {}, halo = {}, body = { char = nil, at = 0, list = {} }, shed = {}, ig = {}, wing = {},
-            feet = {} }
+            feet = {}, pa = {} }
     end
     local function swapIn(k)
         ring, dome, orb, halo, body, shed, ig, wing = k.ring, k.dome, k.orb, k.halo, k.body, k.shed, k.ig, k.wing
-        feet = k.feet
+        feet, pa = k.feet, k.pa
     end
     local function swapOut(k)
         k.ring, k.dome, k.orb, k.halo, k.body, k.shed, k.ig, k.wing = ring, dome, orb, halo, body, shed, ig, wing
-        k.feet = feet
+        k.feet, k.pa = feet, pa
     end
     local function dropEvery(fn)
         for _, k in pairs(actx) do swapIn(k); pcall(fn); swapOut(k) end
@@ -24004,7 +24492,8 @@ end)()
 -- cached effect hosts while their state still says built. Re-runs drop + enable, like a re-toggle.
 ;(function()
     local IDS = { "selffx_trail", "selffx_hat", "selffx_smear", "selffx_jump", "tgt_marker", "aura_ring", "aura_feet",
-        "aura_dome", "aura_orbit", "aura_halo", "aura_glints", "aura_shed", "aura_itemglow", "aura_wings" }
+        "aura_dome", "aura_orbit", "aura_halo", "aura_glints", "aura_shed", "aura_itemglow", "aura_wings",
+        "aura_particles" }
     local function anyOn()
         for _, id in ipairs(IDS) do
             local m = Modules[id]
@@ -24165,15 +24654,16 @@ registerConfig("chams", Koffee.Chams)
                 for _, sg in ipairs(r.sgs) do sg.Enabled = on end
             end
             if on then
-                if r.col ~= t.color or r.a ~= a then
-                    r.col, r.a = t.color, a
+                local fa = t.fade or 1
+                if r.col ~= t.color or r.a ~= a or r.fa ~= fa then
+                    r.col, r.a, r.fa = t.color, a, fa
                     local ic = t.color:Lerp(WHITE, 0.35)
                     for i, il in ipairs(r.imgs) do
                         il.ImageColor3 = ic
-                        il.ImageTransparency = a * 0.5
+                        il.ImageTransparency = 1 - (1 - a * 0.5) * fa
                         local f = r.fills[i]
                         f.BackgroundColor3 = t.color
-                        f.BackgroundTransparency = 0.45 + a * 0.5
+                        f.BackgroundTransparency = 1 - (0.55 - a * 0.5) * fa
                     end
                 end
                 if fpx * 6 / sp.Z >= 90 then
@@ -24283,10 +24773,14 @@ registerConfig("chams", Koffee.Chams)
             local r = litRig(t.char, vp)
             local recolor = r.col ~= t.color
             r.col = t.color
+            local fa = t.fade or 1
+            local refade = r.fa ~= fa
+            r.fa = fa
             for src, c in pairs(r.map) do
                 bp[#bp + 1] = c
                 bc[#bc + 1] = src.CFrame
                 if recolor then c.Color = t.color end
+                if refade then c.Transparency = 1 - fa end
             end
         end
         if #bp > 0 and lit.wm then
@@ -24368,8 +24862,9 @@ registerConfig("chams", Koffee.Chams)
                     if CH.Glow ~= false then r.glow:AddLines(pts) end
                     r.core:AddLines(pts)
                 end
-                r.glow.Color3, r.glow.Transparency = t.color, 0.8
-                r.core.Color3, r.core.Transparency = t.color:Lerp(WHITE, 0.3), a * 0.6
+                local fa = t.fade or 1
+                r.glow.Color3, r.glow.Transparency = t.color, 1 - 0.2 * fa
+                r.core.Color3, r.core.Transparency = t.color:Lerp(WHITE, 0.3), 1 - (1 - a * 0.6) * fa
             end
         end
         for char, r in pairs(wire.rigs) do
@@ -24424,7 +24919,8 @@ registerConfig("chams", Koffee.Chams)
             if dist > (maxD or math.huge) then return end
             local hidden = hiddenFrom(cam, char)
             local style = (CH.Split and hidden) and (CH.HiddenStyle or "Wireframe") or (CH.Style or "Pattern")
-            out[#out + 1] = { char = char, style = style, color = colorFor(plr, hum, hidden, dist, same) }
+            out[#out + 1] = { char = char, style = style, color = colorFor(plr, hum, hidden, dist, same),
+                fade = ESP.fadeAlpha(dist) }   -- v2.5.0 Distance Fade
         end
         for _, plr in ipairs(Players:GetPlayers()) do
             local ch = plr.Character
@@ -24855,6 +25351,13 @@ addTab("Visuals", function(root)
             p:slider("Fidget After (s)", 2, 30, AU.Wings.FidgetDelay, 0, function(v) AU.Wings.FidgetDelay = v end)
             p:slider("Transparency", 0, 0.9, AU.Wings.Alpha, 2, function(v) AU.Wings.Alpha = v end)
         end, true)
+        -- v2.5.0: the three skid particle textures as one aura with a style pick
+        auRow("aura_particles", "Particle Aura", AU.Particles, function(p)
+            p:dropdown("Style", { "Lightning", "Swirl", "Juju" }, AU.Particles.Style,
+                function(v) AU.Particles.Style = v end)
+            p:slider("Rate", 0.1, 4, AU.Particles.Rate, 2, function(v) AU.Particles.Rate = v end)
+            p:slider("Size", 0.2, 3, AU.Particles.Size, 2, function(v) AU.Particles.Size = v end)
+        end)
 
         local tgtPanel = panel(fxSub, "Target")
         local mr = moduleCheckbox(tgtPanel, "Target Marker", "tgt_marker")
@@ -24903,7 +25406,16 @@ addTab("Visuals", function(root)
     local master = moduleCheckbox(espPanel, "Enabled", "esp")
     -- v0.0.34: ESP ships with NO keybind by default (pill reads "no keybind").
     keybindPill(master.row, "esp", nil, "ESP")
-    rightClickSettings(configCheckbox(espPanel, "Team Check", ESP.Config.TeamCheck, function(v) ESP.Config.TeamCheck = v end).row, "Team Check", teamCheckSettings)
+    -- v2.5.0: the ESP copy of the popup adds team tags under the shared team list
+    rightClickSettings(configCheckbox(espPanel, "Team Check", ESP.Config.TeamCheck, function(v) ESP.Config.TeamCheck = v end).row, "Team Check", function(api)
+        teamCheckSettings(api)
+        local TC = ESP.Config.TagColors
+        api:toggle("Team Tags", ESP.Config.TeamTags, function(v) ESP.Config.TeamTags = v end)
+        api:swatch("Enemy [E]", TC.E, function(c) TC.E = c end)
+        api:swatch("Team [T]", TC.T, function(c) TC.T = c end)
+        api:swatch("Friend [F]", TC.F, function(c) TC.F = c end)
+        api:swatch("Neutral [N]", TC.N, function(c) TC.N = c end)
+    end)
     -- v0.18.4: sweeps for rigs whose character left Workspace or whose player is
     -- gone. Rate is a trade: faster clears ghosts sooner, slower costs less.
     local rescanRow = configCheckbox(espPanel, "Rescan Players", ESP.Config.Rescan,
@@ -24988,10 +25500,45 @@ addTab("Visuals", function(root)
     configCheckbox(espPanel, "Immediate Mode", ESP.Config.ImmediateMode, function(v) ESP.Config.ImmediateMode = v end)
     dropdown(espPanel, "Sizing Type", { "Static", "Bounding", "Prediction", "Algorithm" }, ESP.Config.SizingType,
         function(v) ESP.Config.SizingType = v end)
+    -- v2.5.0: Algorithm sizing only. Same box, one transform per body part.
+    configCheckbox(espPanel, "Part Projection", ESP.Config.PartProjection,
+        function(v) ESP.Config.PartProjection = v end)
     -- v0.77.1: grown hitboxes redraw the ESP box around the hittable area.
     configCheckbox(espPanel, "Hitbox", ESP.Config.HitboxBox, function(v) ESP.Config.HitboxBox = v end)
     slider(espPanel, "Render Distance", 1, 30000, ESP.Config.RenderDistance, 0,
         function(v) ESP.Config.RenderDistance = v end, { infinite = true })
+    -- v2.5.0: redraws per second; the top of the track is Infinite (every frame)
+    slider(espPanel, "Refresh Rate", 5, 240,
+        (ESP.Config.RefreshRate or 0) > 0 and ESP.Config.RefreshRate or 240, 0,
+        function(v) ESP.Config.RefreshRate = (v >= 240) and 0 or v end, { infinite = true })
+    -- v2.5.0 DISTANCE FADE: every ESP element, NPC rigs, chams and arrows thin out past
+    -- Start% of Fade Distance and reach Min Opacity at it. Right-click to tune.
+    do
+        local fadeRow = configCheckbox(espPanel, "Distance Fade", ESP.Fade.Enabled, function(v) ESP.Fade.Enabled = v end)
+        rightClickSettings(fadeRow.row, "Distance Fade", function(popup)
+            popup:slider("Fade Start (%)", 0, 95, math.floor((ESP.Fade.Start or 0.5) * 100 + 0.5), 0,
+                function(v) ESP.Fade.Start = v / 100 end)
+            popup:slider("Min Opacity", 0, 1, ESP.Fade.Min or 0, 2, function(v) ESP.Fade.Min = v end)
+        end)
+    end
+    slider(espPanel, "Fade Distance", 10, 5000, ESP.Fade.Distance, 0, function(v) ESP.Fade.Distance = v end)
+    -- v2.5.0 GLOW: a soft halo on the 2D elements. The swatch is the glow colour when
+    -- Match Colour is off; right-click picks what glows and how.
+    do
+        local G = ESP.Glow
+        local glowRow = configCheckbox(espPanel, "Glow", G.Enabled, function(v) G.Enabled = v end)
+        attachSingleSwatch(glowRow.row, G.Color, function(c) G.Color = c end)
+        rightClickSettings(glowRow.row, "Glow", function(popup)
+            popup:toggle("Match Colour", G.MatchColor, function(v) G.MatchColor = v end)
+            popup:dropdown("Style", { "Soft", "Pixel" }, G.Style, function(v) G.Style = v end)
+            popup:slider("Size", 4, 40, G.Size, 0, function(v) G.Size = v end)
+            popup:slider("Transparency", 0, 0.95, G.Transparency, 2, function(v) G.Transparency = v end)
+            popup:toggle("Box", G.Box, function(v) G.Box = v end)
+            popup:toggle("Health Bar", G.HealthBar, function(v) G.HealthBar = v end)
+            popup:toggle("Head Dot", G.HeadDot, function(v) G.HeadDot = v end)
+            popup:toggle("Tracer", G.Tracer, function(v) G.Tracer = v end)
+        end)
+    end
     -- v0.0.22: global Feature-Interface thickness; v0.0.23: sub-1 down to 0.1.
     -- v0.0.28: Equal Size removed (broke distance-scaled features): pinned ON permanently.
     slider(espPanel, "Thickness", 0.1, 8, ESP.Render.Thickness, 1,
@@ -25106,6 +25653,20 @@ addTab("Visuals", function(root)
     rightClickSettings(stRow.row, "Staring", function(popup)
         popup:slider("Angle", 1, 45, stCfg.Angle, 0, function(v) stCfg.Angle = v end)
     end)
+    -- v2.5.0: movement flags join the weapon / staring tag line
+    do
+        local mv = ESP.Indicators.Movement
+        local mvRow = configCheckbox(indPanel, "Movement Flags", mv.Enabled, function(v) mv.Enabled = v end)
+        rightClickSettings(mvRow.row, "Movement Flags", function(popup)
+            popup:toggle("Walking", mv.Walking ~= false, function(v) mv.Walking = v end)
+            popup:swatch("Walking Colour", mv.WalkColor, function(c) mv.WalkColor = c end)
+            popup:toggle("Jumping", mv.Jumping ~= false, function(v) mv.Jumping = v end)
+            popup:swatch("Jumping Colour", mv.JumpColor, function(c) mv.JumpColor = c end)
+            popup:toggle("Swimming", mv.Swimming ~= false, function(v) mv.Swimming = v end)
+            popup:swatch("Swimming Colour", mv.SwimColor, function(c) mv.SwimColor = c end)
+            popup:slider("Walk Speed", 0.5, 16, mv.WalkSpeed or 2, 1, function(v) mv.WalkSpeed = v end)
+        end)
+    end
     -- v0.99.19: rivals projectiles in flight; right-click for what to draw
     if Koffee._isRivals then
         local pjCfg = ESP.Indicators.Projectiles
@@ -25231,12 +25792,23 @@ addTab("Visuals", function(root)
     end)
     configCheckbox(healthPanel, "Health Text", ESP.Health.Text, function(v) ESP.Health.Text = v end)
     dropdown(healthPanel, "Text Pos", { "Above Name", "On Health Bar" }, ESP.Health.TextPos, function(v) ESP.Health.TextPos = v end)
+    -- v2.5.0: hp number on the fill top while hurt; right-click for the side
+    do
+        local hnRow = configCheckbox(healthPanel, "Health Number", ESP.Health.Number,
+            function(v) ESP.Health.Number = v end)
+        rightClickSettings(hnRow.row, "Health Number", function(popup)
+            popup:dropdown("Side", { "Left", "Right", "Center" }, ESP.Health.NumberSide,
+                function(v) ESP.Health.NumberSide = v end)
+            popup:slider("Text Size", 8, 24, ESP.Health.NumberSize or 11, 0,
+                function(v) ESP.Health.NumberSize = v end)
+        end)
+    end
 
     -- :: Tracer ::
     local tracerPanel = panel(rightCol, "Tracers")
     local trRow = configCheckbox(tracerPanel, "Enabled", ESP.Tracer.Enabled, function(v) ESP.Tracer.Enabled = v end)
     attachSingleSwatch(trRow.row, ESP.Tracer.Color, function(c) ESP.Tracer.Color = c end)
-    dropdown(tracerPanel, "Origin", { "Mouse", "Bottom", "Middle", "Top" }, ESP.Tracer.Origin, function(v) ESP.Tracer.Origin = v end)
+    dropdown(tracerPanel, "Origin", { "Mouse", "Bottom", "Middle", "Top", "Character" }, ESP.Tracer.Origin, function(v) ESP.Tracer.Origin = v end)
     dropdown(tracerPanel, "Location", { "Below", "Middle", "Above" }, ESP.Tracer.Location, function(v) ESP.Tracer.Location = v end)
 
     -- :: Bullet Tracers :: v0.17.0. Separate from the ESP tracer above: that one is a snap-line to a player, this one draws where somebody's shot actually went. The panel title carries the detector state (scanning / watching n / locked on <remote>) so a game whose shots we can't read is obvious instead of silent. :: Chams :: v0.88.0. Colours, team check, friends and distance follow the ESP settings (the NPC ESP bundle for NPCs) unless Custom Colors is on.
@@ -25385,7 +25957,7 @@ addTab("Visuals", function(root)
             popup:toggle("Double-sided Gradient", cfg.DoubleGradient, function(v) cfg.DoubleGradient = v end)
         end)
 
-        local originDd = dropdown(card, "Origin", { "Center", "Mouse" }, cfg.Origin,
+        local originDd = dropdown(card, "Origin", { "Center", "Mouse", "Character" }, cfg.Origin,
             function(v) cfg.Origin = v end)
         rightClickSettings(originDd.frame, "Origin", function(popup)
             popup:slider("Mouse Smoothness", 0, 0.98, cfg.MouseSmoothness, 2,
@@ -39415,7 +39987,7 @@ local function buildEspTab(host)
     configCheckbox(host, "Profile Picture", N.Indicators.ProfilePicture.Enabled,
         function(v) N.Indicators.ProfilePicture.Enabled = v end)
     configCheckbox(host, "Tracer", N.Tracer.Enabled, function(v) N.Tracer.Enabled = v end)
-    dropdown(host, "Tracer Origin", { "Bottom", "Middle", "Top", "Mouse" }, N.Tracer.Origin,
+    dropdown(host, "Tracer Origin", { "Bottom", "Middle", "Top", "Mouse", "Character" }, N.Tracer.Origin,
         function(v) N.Tracer.Origin = v end)
     slider(host, "Render Distance", 50, 5000, N.Config.RenderDistance, 0, function(v) N.Config.RenderDistance = v end)
 end
