@@ -1,7 +1,7 @@
--- koffee v2.5.1
+-- koffee v2.5.2
 
 local Koffee = {}
-Koffee.Version = "2.5.1"
+Koffee.Version = "2.5.2"
 
 -- v0.93.15: CFrame.new(p, p), a zero .Unit or an inf input all give a NaN CFrame and
 -- nothing throws. Written to the camera that dropped the client, so camera and own
@@ -32553,7 +32553,43 @@ addTab("Options", function(root)
             until not cursor or pages >= 3
             return list
         end
+        -- v2.5.2 RE-RUN KOFFEE: a toggle on the Rejoin and Hop prompts, each saved in
+        -- startup.json. Queues the published build from main for the next server, once.
+        if not Shared.SVR then
+            Shared.SVR = { Rejoin = false, Hop = false }
+            pcall(function()
+                if isfile and readfile and isfile("Koffee/startup.json") then
+                    local d = HS:JSONDecode(readfile("Koffee/startup.json"))
+                    if type(d) == "table" then
+                        Shared.SVR.Rejoin = d.RejoinRerun == true
+                        Shared.SVR.Hop = d.HopRerun == true
+                    end
+                end
+            end)
+        end
+        function Shared.svSaveRerun()
+            pcall(function()
+                local d = {}
+                if isfile("Koffee/startup.json") then
+                    local ok, t = pcall(HS.JSONDecode, HS, readfile("Koffee/startup.json"))
+                    if ok and type(t) == "table" then d = t end
+                end
+                d.RejoinRerun, d.HopRerun = Shared.SVR.Rejoin, Shared.SVR.Hop
+                writefile("Koffee/startup.json", HS:JSONEncode(d))
+            end)
+        end
+        function Shared.svQueueRerun(on)
+            if not on or Shared._svQueued then return true end
+            local q = queue_on_teleport
+            if not q then return false end
+            local ok = pcall(q, 'loadstring(game:HttpGet("https://raw.githubusercontent.com/lowkeymyself/KDevelopment/main/dist/koffee.lua"))()')
+            if ok then Shared._svQueued = true end
+            return ok
+        end
         local function svRejoin()
+            if not Shared.svQueueRerun(Shared.SVR.Rejoin) then
+                svStatus.Text = "Could not queue Koffee for the next server; rejoining anyway"
+            end
             local ok = pcall(function()
                 game:GetService("TeleportService"):Teleport(game.PlaceId, LocalPlayer)
             end)
@@ -32567,8 +32603,9 @@ addTab("Options", function(root)
                 return
             end
             local pick = list[math.random(#list)]
-            svStatus.Text = string.format("Hopping to %s/%s",
-                tostring(pick.playing or "?"), tostring(pick.maxPlayers or "?"))
+            svStatus.Text = string.format("Hopping to %s/%s%s",
+                tostring(pick.playing or "?"), tostring(pick.maxPlayers or "?"),
+                Shared.svQueueRerun(Shared.SVR.Hop) and "" or " (could not queue Koffee)")
             local ok = pcall(function()
                 game:GetService("TeleportService"):TeleportToPlaceInstance(game.PlaceId, pick.id, LocalPlayer)
             end)
@@ -32585,11 +32622,13 @@ addTab("Options", function(root)
         end
         svBtn("Rejoin Server", 1, function()
             Shared.confirm("Rejoin", "Leave this server and rejoin place " .. tostring(game.PlaceId) .. "?",
-                "Rejoin", svRejoin)
+                "Rejoin", svRejoin, { label = "Re-run Koffee", on = Shared.SVR.Rejoin,
+                    set = function(v) Shared.SVR.Rejoin = v; Shared.svSaveRerun() end })
         end)
         svBtn("Server Hop", 2, function()
             Shared.confirm("Server Hop", "Hop to another public server? Servers that are full are skipped.",
-                "Hop", svHop)
+                "Hop", svHop, { label = "Re-run Koffee", on = Shared.SVR.Hop,
+                    set = function(v) Shared.SVR.Hop = v; Shared.svSaveRerun() end })
         end)
         local tp = panel(root, "Koffee Team")
         configCheckbox(tp, "Koffee Team", TP.On, function(v) TP.On = v; TP.save() end)
@@ -37699,7 +37738,9 @@ end)()
 
 -- v0.91.0: shared "are you sure" popup, same look as the Unload confirm (dim + box on
 -- popupScreen). onConfirm runs only on the confirm button, so its sounds fire after.
-function Shared.confirm(title, body, confirmText, onConfirm)
+-- v2.5.2: toggle = { label, on, set } adds a checkbox row under the text (the
+-- Re-run Koffee row on the server prompts); the card grows to fit it.
+function Shared.confirm(title, body, confirmText, onConfirm, toggle)
     local pS = popupScreen
     if not (pS and pS.Parent) then return end
     local dim = new("Frame", {
@@ -37708,7 +37749,8 @@ function Shared.confirm(title, body, confirmText, onConfirm)
     })
     dim:SetAttribute("KUserColor", true)
     local box = new("Frame", {
-        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0), Size = UDim2.new(0, 320, 0, 148),
+        AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 0, 0.5, 0),
+        Size = UDim2.new(0, 320, 0, toggle and 148 + CBOX.h + 6 or 148),
         BackgroundColor3 = Theme.Palette.Panel, BorderSizePixel = 0, ZIndex = 101, Parent = dim,
     }, { corner(Theme.Radius.Medium), stroke(Theme.Palette.BorderSubtle) })
     new("TextLabel", {
@@ -37731,6 +37773,19 @@ function Shared.confirm(title, body, confirmText, onConfirm)
             AnchorPoint = Vector2.new(1, 1), Position = UDim2.new(1, x, 1, -14),
             Size = UDim2.new(0, 88, 0, 28), ZIndex = 102, Parent = box,
         }, { corner(5), stroke(Theme.Palette.BorderSubtle) })
+    end
+    if toggle then
+        local c = checkboxVisual(new("Frame", { Position = UDim2.fromOffset(16, 84),
+            Size = UDim2.new(1, -32, 0, CBOX.h), BackgroundTransparency = 1, ZIndex = 102, Parent = box }),
+            toggle.label, toggle.on)
+        c.row.ZIndex = 102
+        c.button.ZIndex = 103
+        c.button.MouseButton1Click:Connect(function()
+            local s = not c.getState()
+            c.setState(s)
+            pcall(toggle.set, s)
+            Koffee.Sfx.play(s and "toggle_on" or "toggle_off")
+        end)
     end
     local cancel = btn("Cancel", -108, Theme.Palette.TextMuted, Theme.Fonts.Medium)
     local ok = btn(confirmText or "Confirm", -14, Theme.Palette.Danger or Color3.fromRGB(220, 90, 90), Theme.Fonts.Bold)
